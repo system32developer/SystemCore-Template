@@ -1,0 +1,14 @@
+package ${MAIN_CLASS.packageName}.hooks
+
+import com.system32dev.systemplaceholders.annotations.Expansion
+import com.system32dev.systemplaceholders.annotations.Placeholder
+import org.bukkit.entity.Player
+
+@Expansion(#if(${AUTHORS}) "${AUTHORS.toString(", ", "", "")}" #end, "${MAIN_CLASS.className.toLowerCase()}", "${BUILD_COORDS.version}")
+
+object PapiHook {
+    @Placeholder("status")
+    fun status(): String {
+        return "hey"
+    }
+}

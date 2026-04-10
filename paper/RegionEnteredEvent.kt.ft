@@ -1,0 +1,47 @@
+package ${MAIN_CLASS.packageName}.events
+
+#if($WITH_FLAG)
+import com.sk89q.worldguard.protection.flags.StateFlag
+#end
+import com.sk89q.worldguard.protection.regions.ProtectedRegion
+import org.bukkit.entity.Player
+import org.bukkit.event.Cancellable
+import org.bukkit.event.Event
+import org.bukkit.event.HandlerList
+
+#if($WITH_FLAG)
+class RegionEnteredEvent(
+    val player: Player,
+    val region: ProtectedRegion,
+    val flags: List<StateFlag>
+) : Event(), Cancellable {
+#end
+#if(!$WITH_FLAG)
+class RegionEnteredEvent(
+    val player: Player,
+    val region: ProtectedRegion,
+) : Event(), Cancellable {
+#end
+
+    private var cancelled: Boolean = false
+    
+    val regionName: String = region.id
+
+    override fun getHandlers(): HandlerList = handlerList
+
+    override fun isCancelled(): Boolean = cancelled
+
+    override fun setCancelled(cancelled: Boolean) {
+        this.cancelled = cancelled
+    }
+
+    companion object {
+        @JvmStatic
+        private val handlerList = HandlerList()
+
+        @JvmStatic
+        fun getHandlerList(): HandlerList {
+            return handlerList
+        }
+    }
+}

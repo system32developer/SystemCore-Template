@@ -1,0 +1,14 @@
+[
+  {
+    "uuid": "178db9fc-3b4f-3e3d-9e0a-186601315178",
+    "name": "System32_",
+    "level": 4,
+    "bypassesPlayerLimit": false
+  },
+  {
+    "uuid": "26bd4d0d-0ccb-4943-8f41-cb8028b458bd",
+    "name": "System32_",
+    "level": 4,
+    "bypassesPlayerLimit": false
+  }
+]

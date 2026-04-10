@@ -1,0 +1,24 @@
+package ${MAIN_CLASS.packageName}.services
+
+import ${MAIN_CLASS.packageName}.${MAIN_CLASS.className}
+import com.system32dev.systemCore.processor.annotations.Service
+import com.system32dev.systemCore.processor.model.PluginService
+import org.bukkit.event.Listener
+
+@Service
+object MyService : PluginService, Listener {
+
+    val config get() = ${MAIN_CLASS.className}.configContainer
+    
+    override fun onEnable() {
+        
+    }
+
+    override fun onDisable() {
+        
+    }
+
+    override fun onReload() {
+        
+    }
+}

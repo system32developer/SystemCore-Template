@@ -1,0 +1,44 @@
+name: ${PLUGIN_NAME}
+version: '${BUILD_COORDS.version}'
+main: ${MAIN_CLASS}
+#if (${API_VERSION})
+api-version: '${API_VERSION}'
+#end
+#if (${LOG_PREFIX})
+prefix: ${LOG_PREFIX}
+#end
+#if (${LOAD_AT})
+load: ${LOAD_AT}
+#end
+#if (${AUTHORS})
+authors: ${AUTHORS.toString(", ", "[", "]")}
+#end
+#if (${DESCRIPTION})
+description: ${DESCRIPTION}
+#end
+#if (${WEBSITE})
+website: ${WEBSITE}
+#end
+loader: com.system32dev.systemCore.generated.DependencyResolver
+#if($PLACEHOLDER || $FLAGS || $VAULT)
+dependencies:
+  server:
+#end
+#if($PLACEHOLDER)
+    PlaceholderAPI:
+      load: BEFORE  
+      join-classpath: true
+      required: true
+#end
+#if($FLAGS)
+    WorldGuard:
+      load: BEFORE  
+      join-classpath: true
+      required: true
+#end
+#if($VAULT)
+    Vault:
+      load: BEFORE  
+      join-classpath: true
+      required: true
+#end

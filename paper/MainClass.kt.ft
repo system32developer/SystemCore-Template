@@ -1,0 +1,130 @@
+package ${MAIN_CLASS.packageName}
+
+import com.system32dev.systemCore.generated.SystemLoader
+import com.system32dev.systemCore.SystemCore
+import dev.triumphteam.gui.TriumphGui
+#if($FLAGS)
+import com.sk89q.worldedit.bukkit.BukkitAdapter
+import com.sk89q.worldguard.WorldGuard
+import com.sk89q.worldguard.protection.flags.StateFlag
+import com.sk89q.worldguard.protection.flags.registry.FlagConflictException
+import org.bukkit.Bukkit
+import org.bukkit.Location
+#end
+#if($WITH_ENTRY_HANDLER)
+import ${MAIN_CLASS.packageName}.listener.EntryHandler
+#end
+import ${MAIN_CLASS.packageName}.config.ConfigContainer
+import ${MAIN_CLASS.packageName}.commands.MainCommand
+import com.system32dev.systemCore.managers.commands.CommandManager
+import com.system32dev.systemCore.managers.config.ConfigManager
+#if($PLACEHOLDER)
+import com.system32dev.systemplaceholders.generated.PlaceholderRegistry
+#end
+import org.bukkit.plugin.java.JavaPlugin
+#if($VAULT)
+import net.milkbowl.vault.economy.Economy
+#end
+class ${MAIN_CLASS.className} : JavaPlugin() {
+
+    lateinit var manager: ConfigManager
+    lateinit var loader: SystemLoader
+
+    companion object {
+        lateinit var instance: ${MAIN_CLASS.className}
+        lateinit var configContainer: ConfigContainer
+        #if($VAULT)
+        lateinit var economy: Economy
+        #end
+        #if($FLAGS)
+        lateinit var myFlag: StateFlag
+
+        fun isOnRegion(location: Location, required: StateFlag): Boolean{
+            val regionQuery = WorldGuard.getInstance().platform.regionContainer.createQuery()
+            val set = regionQuery.getApplicableRegions(BukkitAdapter.adapt(location))
+            return set.regions.any { it.flags.containsKey(required) }
+        }
+        #end
+    }
+
+    override fun onLoad() {
+        SystemCore.plugin = this
+        loader = SystemLoader(this)
+        loader.onLoad()
+        #if($FLAGS)
+        val worldGuard = Bukkit.getPluginManager().getPlugin("WorldGuard")
+        if (worldGuard == null) {
+            Bukkit.getPluginManager().disablePlugin(this)
+            return
+        }
+
+        registerFlag(StateFlag("my-flag", false)).also { myFlag = it ?: throw IllegalStateException("Failed to register my-flag") }
+        #end
+    }
+
+    override fun onEnable() {
+        instance = this
+		TriumphGui.init(this)
+        manager = ConfigManager().apply {
+            config("config", ConfigContainer::class.java to ConfigContainer())
+            build()
+        }
+
+        CommandManager().apply {
+            build()
+            command(MainCommand())
+        }
+
+        configContainer = manager.get("config")!!
+        #if($VAULT)
+
+        if (!setupEconomy()) {
+            logger.severe(String.format("[%s] - Disabled due to no Vault dependency found!", pluginMeta.name));
+            server.pluginManager.disablePlugin(this);
+            return;
+        }
+        #end
+        #if($PLACEHOLDER)
+        PlaceholderRegistry.registerAll()
+        #end
+        #if($WITH_ENTRY_HANDLER)
+        
+        WorldGuard.getInstance().platform.sessionManager.registerHandler(EntryHandler.FACTORY, null)
+        #end
+        loader.onEnable()
+    }
+
+    override fun onDisable() {
+        loader.onDisable()
+    }
+    #if($FLAGS)
+
+    private fun registerFlag(flag: StateFlag) : StateFlag? {
+        val registry = WorldGuard.getInstance().flagRegistry
+        try {
+            registry.register(flag)
+            return flag
+        } catch (_: FlagConflictException) {
+            val existing = registry.get(flag.name) as? StateFlag
+            if (existing == null) {
+                logger.severe("Flag '${flag.name}' conflict, but failed to retrieve existing flag.")
+                return null
+            }
+            return existing.also {
+                logger.warning("Flag '${flag.name}' was already registered. Using existing flag.")
+            }
+        }
+    }
+    #end
+    #if($VAULT)
+
+    private fun setupEconomy(): Boolean {
+        if (server.pluginManager.getPlugin("Vault") == null) {
+            return false
+        }
+        economy = server.servicesManager.getRegistration(Economy::class.java)?.provider ?: return false
+
+        return true
+    }
+    #end
+}

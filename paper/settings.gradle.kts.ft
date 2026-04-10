@@ -1,0 +1,8 @@
+rootProject.name = "${PROJECT_NAME}"
+pluginManagement {
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}

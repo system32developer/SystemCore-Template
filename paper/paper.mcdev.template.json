@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "group": "plugin",
+  "properties": [
+    {
+      "name": "BUILD_COORDS",
+      "type": "build_system_coordinates",
+      "order": 10
+    },
+    {
+      "name": "LANGUAGE",
+      "type": "string",
+      "options": [
+        "Java",
+        "Kotlin"
+      ]
+    },
+    {
+      "name": "MC_VERSION",
+      "type": "semantic_version",
+      "forceDropdown": true,
+      "options": [
+        "1.21.8",
+        "1.21.7",
+        "1.21.6",
+        "1.21.5",
+        "1.21.4",
+        "1.21.3",
+        "1.21.1",
+        "1.21",
+        "1.20.6",
+        "1.20.4",
+        "1.20.3",
+        "1.20.2",
+        "1.20.1",
+        "1.19.4",
+        "1.18.2"
+      ],
+      "default": 0
+    },
+    {
+      "name": "KOTLIN_VERSION",
+      "type": "maven_artifact_version",
+      "parameters": {
+        "sourceUrl": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/maven-metadata.xml"
+      }
+    },
+    {
+      "name": "SYSTEMCORE_VERSION",
+      "type": "maven_artifact_version",
+      "parameters": {
+        "sourceUrl": "https://repo1.maven.org/maven2/com/system32dev/SystemCore/maven-metadata.xml"
+      }
+    },
+    {
+      "name": "API_VERSION",
+      "type": "semantic_version",
+      "options": [
+        "1.21",
+        "1.20",
+        "1.19",
+        "1.18",
+        "1.17"
+      ],
+      "visible": false,
+      "derives": {
+        "parents": ["MC_VERSION"],
+        "method": "extractVersionMajorMinor"
+      }
+    },
+    {
+      "name": "PLUGIN_NAME",
+      "type": "string",
+      "inheritFrom": "PROJECT_NAME"
+    },
+    {
+      "name": "MAIN_CLASS",
+      "type": "class_fqn",
+      "derives": {
+        "parents": ["BUILD_COORDS", "PLUGIN_NAME"],
+        "method": "suggestClassName"
+      }
+    },
+    {
+      "name": "FLAGS",
+      "type": "boolean",
+      "default": false,
+      "remember": false
+    }, 
+    {
+      "name": "WITH_ENTRY_HANDLER",
+      "type": "boolean",
+      "default": false,
+      "remember": false,
+      "visible": {
+        "dependsOn": ["FLAGS"],
+        "condition": "$FLAGS"
+      }
+    },
+    {
+      "name": "WITH_FLAG",
+      "type": "boolean",
+      "default": false,
+      "remember": false,
+      "visible": {
+        "dependsOn": ["WITH_ENTRY_HANDLER"],
+        "condition": "$WITH_ENTRY_HANDLER"
+      }
+    },
+    {
+      "name": "PLACEHOLDER",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "VAULT",
+      "type": "boolean",
+      "default": false
+    },  
+    {
+      "name": "EXCLUDE_DATABASE",
+      "type": "boolean",
+      "default": false
+    }, 
+    {
+      "name": "EXCLUDE_GUI",
+      "type": "boolean",
+      "default": false
+    }, 
+    {
+      "label": "creator.ui.optional_settings.label",
+      "collapsible": true,
+      "groupProperties": [
+        {
+          "name": "AUTHORS",
+          "type": "inline_string_list",
+          "default": "",
+          "nullIfDefault": true
+        },
+        {
+          "name": "LOAD_AT",
+          "type": "string",
+          "options": [
+            "STARTUP",
+            "POSTWORLD"
+          ],
+          "default": "POSTWORLD",
+          "nullIfDefault": true
+        }
+      ]
+    },
+    {
+      "name": "JAVA_VERSION",
+      "type": "integer",
+      "order": 20,
+      "default": 17,
+      "visible": false,
+      "derives": {
+        "parents": ["MC_VERSION"],
+        "method": "recommendJavaVersionForMcVersion",
+        "default": 17
+      }
+    },
+    {
+      "name": "JDK",
+      "type": "jdk",
+      "order": 20,
+      "default": "JAVA_VERSION"
+    },
+    {
+      "name": "IS_PAPER",
+      "type": "boolean",
+      "visible": false,
+      "default": true
+    }
+  ],
+  "files": [
+    {
+      "template": "../gitignore.ft",
+      "destination": ".gitignore"
+    },
+	{
+      "template": "../runServer.xml.ft",
+      "destination": ".idea/runConfigurations/runServer.xml"
+    },
+	{
+      "template": "../publish.xml.ft",
+      "destination": ".idea/runConfigurations/publish.xml"
+    },
+    {
+      "template": "build.gradle.kts.ft",
+      "destination": "build.gradle.kts"
+    },
+    {
+      "template": "settings.gradle.kts.ft",
+      "destination": "settings.gradle.kts"
+    },
+    {
+      "template": "placeholder.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/hooks/PapiHook.kt",
+      "condition": "$PLACEHOLDER==true"
+    },
+    {
+      "template": "EntryHandler.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/listener/EntryHandler.kt",
+      "condition": "$WITH_ENTRY_HANDLER"
+    },
+    {
+      "template": "RegionEnteredEvent.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/events/RegionEnteredEvent.kt",
+      "condition": "$WITH_ENTRY_HANDLER && $FLAGS"
+    },
+    {
+      "template": "RegionLeftEvent.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/events/RegionLeftEvent.kt",
+      "condition": "$WITH_ENTRY_HANDLER && $FLAGS"
+    },
+    {
+      "template": "gradle.properties.ft",
+      "destination": "gradle.properties"
+    },
+    {
+      "template": "../gradle-wrapper.properties.ft",
+      "destination": "gradle/wrapper/gradle-wrapper.properties"
+    },
+    {
+      "template": "paper-plugin.yml.ft",
+      "destination": "src/main/resources/paper-plugin.yml"
+    },
+    {
+      "template": "MainClass.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.path}.kt",
+      "openInEditor": true
+    },
+    {
+      "template": "ConfigContainer.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/config/ConfigContainer.kt",
+      "openInEditor": false
+    },
+    {
+      "template": "MyService.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/services/MyService.kt",
+      "openInEditor": false
+    },
+    {
+      "template": "MainCommand.kt.ft",
+      "destination": "src/main/kotlin/${MAIN_CLASS.packagePath}/commands/MainCommand.kt",
+      "openInEditor": false
+    },
+    {
+      "template": "eula.txt.ft",
+      "destination": "run/eula.txt",
+      "openInEditor": false
+    },
+    {
+      "template": "server.properties.ft",
+      "destination": "run/server.properties",
+      "openInEditor": false
+    },
+    {
+      "template": "defaultops.json.ft",
+      "destination": "run/ops.json",
+      "openInEditor": false
+    }
+  ],
+  "finalizers": [
+    {
+      "type": "import_gradle_project"
+    },
+    {
+      "type": "run_gradle_tasks",
+      "tasks": ["wrapper"]
+    },
+    {
+      "type": "git_add_all",
+      "condition": "$USE_GIT"
+    }
+  ]
+}

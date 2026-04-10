@@ -1,0 +1,26 @@
+package ${MAIN_CLASS.packageName}.commands
+
+import ${MAIN_CLASS.packageName}.${MAIN_CLASS.className}
+import revxrsal.commands.annotation.Command
+import revxrsal.commands.annotation.Subcommand
+import revxrsal.commands.bukkit.actor.BukkitCommandActor
+import revxrsal.commands.bukkit.annotation.CommandPermission
+import com.system32dev.systemCore.generated.ServiceRegistry
+import com.system32dev.systemCore.utils.color
+
+@Command("${MAIN_CLASS.className.toLowerCase()}")
+class MainCommand {
+
+    val config get() = ${MAIN_CLASS.className}.configContainer
+    
+    @Subcommand("reload")
+    @CommandPermission("${MAIN_CLASS.className.toLowerCase()}.reload")
+    fun reload(actor: BukkitCommandActor) {
+        val manager = ${MAIN_CLASS.className}.instance.manager
+        manager.reload("config")
+        ${MAIN_CLASS.className}.configContainer = manager.get("config")!!
+        ServiceRegistry.reload()
+        actor.reply(color("<green>Configuración recargada correctamente."))
+    }
+    
+}
